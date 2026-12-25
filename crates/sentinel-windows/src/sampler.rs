@@ -43,11 +43,11 @@ fn interrupted(previous: (Instant, OffsetDateTime), now: (Instant, OffsetDateTim
 impl Sampler {
     pub fn sample(&mut self) -> Snapshot {
         let now = (Instant::now(), OffsetDateTime::now_utc());
-        if self
+        let gap_before = self
             .last
             .replace(now)
-            .is_some_and(|prev| interrupted(prev, now))
-        {
+            .is_some_and(|prev| interrupted(prev, now));
+        if gap_before {
             self.cpu = CpuSampler::default();
         }
         self.sequence += 1;
@@ -60,6 +60,7 @@ impl Sampler {
             kind: "status",
             session: self.session.clone(),
             sequence: self.sequence,
+            gap_before,
             observed_at: now
                 .1
                 .format(&Rfc3339)

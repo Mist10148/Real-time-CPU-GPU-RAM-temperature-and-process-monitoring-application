@@ -42,6 +42,7 @@ pub struct Snapshot {
     pub kind: &'static str,
     pub session: String,
     pub sequence: u64,
+    pub gap_before: bool,
     pub observed_at: String,
     pub cpu: Reading<f64>,
     pub memory: Reading<f64>,
