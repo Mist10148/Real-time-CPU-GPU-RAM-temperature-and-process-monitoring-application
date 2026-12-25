@@ -25,3 +25,9 @@ test('distinguishes zero, warming up and binary units', () => {
   expect(display(point(1, null).cpu)).toBe('Warming up')
   expect(display({...point(1, 2 ** 30).cpu, unit: 'B'})).toBe('1.0 GiB')
 })
+
+test('scales byte rates using binary units', () => {
+  const rate = {...point(1, 1024).cpu, unit:'B/s'}
+  expect(display(rate)).toBe('1.0 KiB/s')
+  expect(display({...rate, value: 4194304})).toBe('4.0 MiB/s')
+})

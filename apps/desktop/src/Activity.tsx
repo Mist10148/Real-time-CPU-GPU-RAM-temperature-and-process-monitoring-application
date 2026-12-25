@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Cpu, MemoryStick, ArrowLeft, ArrowRight } from 'lucide-react'
+import { Cpu, MemoryStick, ArrowLeft, ArrowRight, HardDrive, Network } from 'lucide-react'
 import { display, identity, segments, timestamp, xPosition, type Snapshot } from './telemetry'
 
 export function clock(s: Snapshot) {
@@ -90,5 +90,23 @@ export function Activity({samples, paused}: {samples: Snapshot[]; paused: boolea
         <span>Total <b>{display(selected.total,2)}</b></span>
       </div>
     </section>
+    {selected.activity && <section className="breakdown io">
+      <div className="section-title"><h2>Disk and network</h2><span>{clock(selected)}</span></div>
+      <div className="quantities">
+        <h3><HardDrive/>Disk</h3>
+        <span>Read <b>{display(selected.activity.disk_read)}</b></span>
+        <span>Write <b>{display(selected.activity.disk_write)}</b></span>
+      </div>
+      <div className="quantities">
+        <h3><Network/>Network</h3>
+        <span>Received <b>{display(selected.activity.received)}</b></span>
+        <span>Sent <b>{display(selected.activity.sent)}</b></span>
+      </div>
+      <div className="section-title"><h2>Fixed volumes</h2><span>Checked {new Date(selected.activity.volumes_observed_at).toLocaleTimeString('en-GB')}</span></div>
+      {selected.activity.volumes.value?.length ? selected.activity.volumes.value.map(v =>
+        <div className="quantities" key={v.drive}><h3>{v.drive}:</h3>
+          <span>Free <b>{display(v.free)}</b></span><span>Total <b>{display(v.total)}</b></span>
+        </div>) : <p>Fixed volume data unavailable.</p>}
+    </section>}
   </>
 }

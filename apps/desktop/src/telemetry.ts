@@ -5,7 +5,19 @@ export type Reading = {
   unit: string
 }
 
+export type ActivityReadings = {
+  disk_read: Reading
+  disk_write: Reading
+  received: Reading
+  sent: Reading
+  volumes: {
+    value: {drive: string; total: Reading; free: Reading}[] | null
+  }
+  volumes_observed_at: string
+}
+
 export type Snapshot = {
+  activity?: ActivityReadings
   session: string
   sequence: number
   observed_at: string
@@ -56,5 +68,10 @@ export function display(reading: Reading, digits = 1) {
     unsupported: 'Unsupported', stale: 'Stale', ok: 'Unavailable'
   }[reading.quality]
   if (reading.unit === 'B') return (reading.value / 2 ** 30).toFixed(digits) + ' GiB'
+  if (reading.unit === 'B/s') {
+    if (reading.value >= 2 ** 20) return (reading.value / 2 ** 20).toFixed(digits) + ' MiB/s'
+    if (reading.value >= 1024) return (reading.value / 1024).toFixed(digits) + ' KiB/s'
+    return reading.value.toFixed(0) + ' B/s'
+  }
   return reading.value.toFixed(digits) + '%'
 }
