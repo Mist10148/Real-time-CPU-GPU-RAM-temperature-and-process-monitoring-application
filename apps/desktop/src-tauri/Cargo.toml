@@ -9,6 +9,9 @@ build = "build.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+sentinel-store.workspace = true
+time.workspace = true
+tauri-plugin-single-instance = "2.5.5"
 tauri = { version = "2", features = [] }
 serde = { workspace = true, features = ["rc"] }
 sentinel-core.workspace = true
