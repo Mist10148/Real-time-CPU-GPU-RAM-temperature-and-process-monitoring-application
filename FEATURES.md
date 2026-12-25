@@ -21,7 +21,7 @@ Investigate a completed slowdown. Query retained samples by UTC interval and sho
 | TM-04 | Historical disk activity | 4 | SQLite history |
 | TM-05 | Historical network activity | 4 | SQLite history |
 | TM-06 | Historical temperature readings | 7 | sensor providers |
-| TM-07 | Historical power consumption where supported | 2 | live sampler |
+| TM-07 | Historical power consumption where supported | 7 | sensor providers |
 | TM-08 | Historical process resource consumption | 4 | SQLite history |
 | TM-09 | Historical system events | 9 | comparison engine |
 | TM-10 | Process start and termination observations | 9 | comparison engine |
@@ -37,8 +37,8 @@ Investigate a completed slowdown. Query retained samples by UTC interval and sho
 | TM-20 | Historical system snapshots | 9 | comparison engine |
 | TM-21 | Data gap visualization | 4 | SQLite history |
 | TM-22 | Recording quality indicators | 4 | SQLite history |
-| TM-23 | Historical diagnostic reports | 4 | SQLite history |
-| TM-24 | Timeline export | 4 | SQLite history |
+| TM-23 | Historical diagnostic reports | 5 | rules and reports |
+| TM-24 | Timeline export | 5 | rules and reports |
 | TM-25 | Automatic data downsampling | 4 | SQLite history |
 | TM-26 | Configurable retention policies | 4 | SQLite history |
 | TM-27 | Storage usage limits | 4 | SQLite history |

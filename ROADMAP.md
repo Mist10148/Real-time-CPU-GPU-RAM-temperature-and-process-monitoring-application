@@ -6,7 +6,7 @@ Work in order within P0. Each box is independently reviewable. A phase closes on
 
 - [x] Adopt supplied specifications and reconcile milestone A.
 - [x] Inventory capabilities, risks and provider restrictions.
-- [ ] Validate the document links, examples and traceability.
+- [x] Validate the document links, examples and traceability.
 
 ## 1 · Windows foundation · medium
 
