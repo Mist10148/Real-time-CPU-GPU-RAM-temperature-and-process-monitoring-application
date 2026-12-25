@@ -12,24 +12,24 @@ Work in order within P0. Each box is independently reviewable. A phase closes on
 
 Requires phase 0. A clean checkout must reproduce both builds without global JavaScript tooling.
 
-- [ ] Create the Cargo workspace and lock resolution.
-- [ ] Pin UI and Tauri tooling with an npm lockfile.
-- [ ] Define Windows CI checks and exercise them locally.
+- [x] Create the Cargo workspace and lock resolution.
+- [x] Pin UI and Tauri tooling with an npm lockfile.
+- [x] Define Windows CI checks and exercise them locally.
 - [ ] Verify hosted CI on a clean runner.
 
 ## 2 · Live desktop and CLI · A · high
 
 Requires 1. Guard against zero baselines, false spikes and WebView overhead.
 
-- [ ] APP-01 Define nullable measurements and fixture arithmetic.
-- [ ] CPU-01 Read native CPU time with reset and warmup handling.
-- [ ] RAM-01–03 Report total, available and used physical memory.
-- [ ] APP-06 Print status in human and JSON modes. Test argument errors.
-- [ ] APP-02 Expose bounded readings to one local desktop window.
-- [ ] OV-01 Plot CPU and memory against the same 60 seconds.
-- [ ] APP-08 Provide keyboard inspection and equivalent text.
-- [ ] APP-09 Pause sampling and reset on resume.
-- [ ] UI-01–03 Apply light, dark and system themes.
+- [x] APP-01 Define nullable measurements and fixture arithmetic.
+- [x] CPU-01 Read native CPU time with reset and warmup handling.
+- [x] RAM-01–03 Report total, available and used physical memory.
+- [x] APP-06 Print status in human and JSON modes. Test argument errors.
+- [x] APP-02 Expose bounded readings to one local desktop window.
+- [x] OV-01 Plot CPU and memory against the same 60 seconds.
+- [x] APP-08 Provide keyboard inspection and equivalent text.
+- [x] APP-09 Pause sampling and reset on resume.
+- [x] UI-01–03 Apply light, dark and system themes.
 - [ ] Test stale, denied, compact layout and 200% scaling.
 - [ ] Compare reference counters during controlled load per PRD `11.
 
@@ -37,13 +37,14 @@ Requires 1. Guard against zero baselines, false spikes and WebView overhead.
 
 Requires A contracts. Inaccessible processes must leave totals usable.
 
-- [ ] PS-01 Capture PID, creation time and working set under limited rights.
-- [ ] CPU-15 Normalize process deltas and test recycled PIDs.
-- [ ] PS-02–04 Implement search, stable sorting and exited selection.
-- [ ] Add processes CLI with limit and structured errors.
-- [ ] DSK-01–02 Refresh fixed volume capacity independently.
+- [x] PS-01 Capture PID, creation time and working set under limited rights.
+- [x] CPU-15 Normalize process deltas and test recycled PIDs.
+- [x] PS-02–04 Implement search, stable sorting and exited selection.
+- [x] Add processes CLI with limit and structured errors.
+- [x] DSK-01–02 Refresh fixed volume capacity independently.
 - [ ] DSK-03 Test physical disk counters against controlled I/O.
-- [ ] NET-01 Filter adapters and test resets and partial coverage.
+- [x] NET-01 Filter active hardware adapters and test resets and adapter changes.
+- [ ] Verify partial coverage and aggregate accuracy during hardware removal.
 - [ ] Verify T02–03 and M01–M07 across supported hardware.
 
 ## 4 · Time Machine · C · high
@@ -66,8 +67,9 @@ Requires 3. Gate persistent writes on consent and ownership.
 
 Requires 4 for replay. Test rules independently before attaching storage.
 
-- [ ] DX-01 Model CPU activation, interruption and recovery.
-- [ ] DX-02 Verify memory thresholds and independent cooldowns.
+- [x] DX-01 Model CPU activation, interruption and recovery.
+- [x] DX-02 Verify memory thresholds and recovery boundaries.
+- [ ] Verify separate notification cooldowns for simultaneous incidents.
 - [ ] Explain baseline quality and attribution in the incident list.
 - [ ] Add filtered incidents CLI and jump to affected interval.
 - [ ] REP-01 Clip report ranges and generate fresh aliases.
