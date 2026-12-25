@@ -1,0 +1,108 @@
+import { createRoot } from 'react-dom/client'
+import { useEffect, useState } from 'react'
+import { invoke } from '@tauri-apps/api/core'
+import { Activity as Pulse, Clock3, LayoutDashboard, Settings, Pause, Play, ShieldCheck } from 'lucide-react'
+import { Activity, clock } from './Activity'
+import { append, timestamp, type Snapshot, type Frame } from './telemetry'
+import mark from '../mark.svg'
+import './style.css'
+
+function App() {
+  const [samples, setSamples] = useState<Snapshot[]>([])
+  const [page, navigate] = useState('Overview')
+  const [theme, setTheme] = useState(localStorage.getItem('theme') ?? 'system')
+  const [paused, setPaused] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [stale, setStale] = useState(false)
+  const [actionError, setActionError] = useState(false)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    let stopped = false
+    let timer: number
+    const refresh = async () => {
+      try {
+        const {paused, latest} = await invoke<Frame>('get_snapshot')
+        if (stopped) return
+        setFailed(false)
+        setPaused(paused)
+        setStale(!paused && !!latest && Date.now() - timestamp(latest) > 2000)
+        if (latest) setSamples(previous => append(previous, latest))
+      } catch {
+        if (!stopped) setFailed(true)
+      } finally {
+        if (!stopped) timer = window.setTimeout(refresh, 500)
+      }
+    }
+    refresh()
+    return () => { stopped = true; clearTimeout(timer) }
+  }, [])
+
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if (!e.ctrlKey) return
+      if (e.key === '1') navigate('Overview')
+      else if (e.key === ',') navigate('Settings')
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [])
+
+  async function toggle() {
+    setBusy(true)
+    try {
+      await invoke('set_paused', {paused: !paused})
+      setPaused(!paused)
+      setActionError(false)
+    } catch { setActionError(true) }
+    finally { setBusy(false) }
+  }
+
+  const last = samples.at(-1)
+  const state = failed ? 'Disconnected' : paused ? 'Paused' : stale ? 'Stale' : last ? 'Live only' : 'Starting'
+  const offset = -new Date(last ? timestamp(last) : Date.now()).getTimezoneOffset()
+  const zone = 'UTC' + (offset < 0 ? '−' : '+') + String(Math.floor(Math.abs(offset)/60)).padStart(2,'0') + ':' + String(Math.abs(offset)%60).padStart(2,'0')
+  return <div className="app">
+    <aside>
+      <div className="brand"><img src={mark} alt=""/><span>Sentinel</span></div>
+      <nav>
+        <button aria-label="Overview" aria-current={page === 'Overview' ? 'page' : undefined} onClick={() => navigate('Overview')}><LayoutDashboard/><span>Overview</span></button>
+        <button aria-label="Settings" aria-current={page === 'Settings' ? 'page' : undefined} onClick={() => navigate('Settings')}><Settings/><span>Settings</span></button>
+      </nav>
+      <div className="privacy"><ShieldCheck/><span>Local monitoring</span></div>
+    </aside>
+    <main>
+      <header>
+        <h1>{page}</h1>
+        <span role="status" className={state === 'Live only' ? 'live' : ''}><Pulse/>{state}</span>
+        <button onClick={toggle} disabled={busy || failed || !last}>{paused ? <Play/> : <Pause/>}{paused ? 'Resume' : 'Pause'}</button>
+      </header>
+      <div className="workspace">
+        {actionError && <p role="alert">Couldn’t change sampling. Try again.</p>}
+        {page === 'Settings' ? <section className="settings">
+          <h2>Appearance</h2>
+          <label>Theme <select value={theme} onChange={e => setTheme(e.target.value)}>
+            <option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option>
+          </select></label>
+          <h2>Collection</h2>
+          <p>Sentinel samples CPU and physical memory once per second. Pause stops new samples. Closing the window ends monitoring.</p>
+          <p>This build keeps the last minute in memory. Only your theme preference is saved.</p>
+          <h2>Keyboard shortcuts</h2>
+          <p>Ctrl+1 opens Overview. Ctrl+, opens Settings. Focus the graphs and use the arrow keys to inspect readings. Escape returns to the latest sample.</p>
+        </section> : failed ? <p role="alert">Can’t reach the Windows collector. Open Sentinel in the desktop app. Retrying automatically.</p>
+          : stale ? <p role="alert">Samples are out of date. Waiting for the collector.</p>
+          : last ? <Activity samples={samples} paused={paused}/> : <p>Reading system counters…</p>}
+      </div>
+      <footer><Clock3/>{last ? 'Last sample ' + clock(last) + ' ' + zone : 'Waiting for sample'}<span>1 s interval</span></footer>
+    </main>
+  </div>
+}
+
+createRoot(document.getElementById('root')!).render(<App/>)
