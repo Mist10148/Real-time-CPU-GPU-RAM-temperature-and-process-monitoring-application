@@ -149,6 +149,27 @@ impl Writer {
         })
     }
 
+    pub fn status(&self) -> Result<Status> {
+        Ok(Status {
+            options: options(&self.db)?,
+            oldest_ms: self
+                .db
+                .query_row("SELECT min(start) FROM buckets", [], |r| r.get(0))?,
+            committed_ms: self
+                .db
+                .query_row("SELECT committed FROM preferences", [], |r| r.get(0))?,
+            bytes: usage(&self.path),
+        })
+    }
+
+    pub fn interrupt(&self) -> Result<()> {
+        self.db.execute(
+            "UPDATE incidents SET state='interrupted' WHERE state IN ('active','recovering')",
+            [],
+        )?;
+        Ok(())
+    }
+
     pub fn configure(&mut self, opts: Options, forget_names: bool, clear: bool) -> Result<()> {
         if (opts.names && (!opts.recording || forget_names)) || (clear && opts.recording) {
             return Err("Inconsistent recording preferences".into());
@@ -300,4 +321,12 @@ impl Writer {
         }
         Ok(())
     }
+}
+
+#[derive(Debug, Default, Clone, Serialize)]
+pub struct Status {
+    pub options: Options,
+    pub oldest_ms: Option<i64>,
+    pub committed_ms: Option<i64>,
+    pub bytes: u64,
 }
