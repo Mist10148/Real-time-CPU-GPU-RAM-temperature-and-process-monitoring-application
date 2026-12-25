@@ -10,6 +10,7 @@ tauri-build = "2"
 
 [dependencies]
 tauri = "2"
+serde = { workspace = true, features = ["rc"] }
 sentinel-core.workspace = true
 sentinel-windows.workspace = true
 
