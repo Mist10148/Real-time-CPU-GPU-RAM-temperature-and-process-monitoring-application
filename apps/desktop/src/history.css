@@ -1,0 +1,41 @@
+.history,.setup { display:grid; gap:16px; min-width:0 }
+.setup,.recording { margin-bottom:16px }
+.setup .recording { margin:0 }
+.setup > button { justify-self:start }
+.recording fieldset { margin:0; padding:0; border:0; min-width:0 }
+.recording legend { font-weight:600; padding:0 }
+.recording label { justify-content:start; cursor:pointer }
+.recording input { width:16px; height:16px; accent-color:var(--cpu) }
+.recording code { overflow-wrap:anywhere }
+.recording dl { display:grid; grid-template-columns:auto 1fr; gap:6px 20px; margin-bottom:0 }
+.recording dt,.history p { color:var(--muted) }
+.recording dd,.history p { margin:0 }
+.recording [role=status]:not(:empty) { display:block; margin-top:8px }
+.actions,.scrub { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+.history>.actions:first-child button:last-child { margin-left:auto }
+.actions input { color:inherit; background:var(--panel); border:1px solid var(--line); border-radius:6px; font:inherit; padding:7px }
+.actions button[aria-pressed=true],button.primary { color:var(--cpu); border-color:var(--cpu); background:color-mix(in srgb,var(--cpu) 10%,var(--panel)) }
+.trace { display:grid; grid-template-columns:140px minmax(0,1fr); align-items:center; padding:16px 24px; gap:24px }
+.trace button { display:grid; justify-items:start; gap:5px; color:var(--muted) }
+.trace button b { font-size:21px; font-weight:600 }
+.trace button[aria-pressed=true] { border-color:var(--ink); color:var(--ink) }
+.trace .plot { height:100px; margin:0 }
+.trace path { stroke:var(--ink); fill:none; vector-effect:non-scaling-stroke; stroke-width:2; stroke-linecap:round }
+.scrub { padding:0 24px 16px; flex-wrap:nowrap }
+.scrub input { min-width:0; flex:1; accent-color:var(--cpu) }
+.history .settings p { margin:10px 0 }
+.history .settings>button { margin-top:8px }
+.history ol { padding:0; margin:8px 0 }
+.history li { display:flex; align-items:center; justify-content:space-between; padding:8px 0; gap:12px; border-bottom:1px solid var(--line) }
+.history li span { overflow-wrap:anywhere }
+.history li b { flex:none }
+[role=alert] { border-inline-start:3px solid var(--cpu); padding:8px 12px; background:var(--panel) }
+@media (max-width:700px) {
+  .trace { grid-template-columns:1fr; gap:12px; padding:12px }
+  .trace button { display:flex; justify-content:space-between }
+  .history>.actions:first-child button:last-child { margin-left:0 }
+}
+@media (forced-colors:active) {
+  .trace path { stroke:CanvasText }
+  button[aria-pressed=true] { outline:2px solid Highlight }
+}
