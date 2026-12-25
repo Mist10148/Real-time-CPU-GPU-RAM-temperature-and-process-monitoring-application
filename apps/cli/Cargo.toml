@@ -12,4 +12,5 @@ path = "src/main.rs"
 sentinel-core.workspace = true
 sentinel-windows.workspace = true
 serde_json.workspace = true
+time.workspace = true
 clap = { version = "4", features = ["derive"] }

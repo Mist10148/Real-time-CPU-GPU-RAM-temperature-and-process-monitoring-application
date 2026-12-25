@@ -2448,6 +2448,7 @@ dependencies = [
  "sentinel-core",
  "sentinel-windows",
  "serde_json",
+ "time",
 ]
 
 [[package]]

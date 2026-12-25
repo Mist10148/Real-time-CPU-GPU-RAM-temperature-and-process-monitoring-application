@@ -22,6 +22,21 @@ struct Cli {
 enum Command {
     /// Sample CPU and physical memory over one second
     Status,
+    /// List current process basenames, CPU usage and working sets
+    Processes {
+        #[arg(long, value_enum, default_value = "cpu")]
+        sort: Sort,
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u32).range(1..=1000))]
+        limit: u32,
+    },
+}
+
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum Sort {
+    Cpu,
+    Memory,
+    Name,
+    Pid,
 }
 
 fn error(json_mode: bool, code: u8, message: &str, hint: &str) -> ExitCode {
@@ -55,6 +70,54 @@ fn main() -> ExitCode {
         Err(e) => e.exit(),
     };
     match cli.command {
+        Command::Processes { sort, limit } => {
+            let mut sampler = sentinel_windows::processes::ProcessSampler::default();
+            let _ = sampler.sample();
+            thread::sleep(Duration::from_secs(1));
+            let Ok(mut rows) = sampler.sample() else {
+                return error(
+                    cli.json,
+                    3,
+                    "Process list unavailable",
+                    "Retry as the current user",
+                );
+            };
+            rows.sort_by(|a, b| {
+                match sort {
+                    Sort::Cpu => b
+                        .cpu
+                        .value
+                        .partial_cmp(&a.cpu.value)
+                        .unwrap_or(std::cmp::Ordering::Equal),
+                    Sort::Memory => b.working_set.value.cmp(&a.working_set.value),
+                    Sort::Name => a.name.to_lowercase().cmp(&b.name.to_lowercase()),
+                    Sort::Pid => a.pid.cmp(&b.pid),
+                }
+                .then(a.pid.cmp(&b.pid))
+            });
+            rows.truncate(limit as usize);
+            if cli.json {
+                println!(
+                    "{}",
+                    json!({"schema_version":1,"kind":"processes","observed_at":time::OffsetDateTime::now_utc().format(&time::format_description::well_known::Rfc3339).unwrap(),"processes":rows})
+                );
+            } else {
+                println!("PID\tCPU\tWorking set\tName");
+                for row in rows {
+                    let memory = row.working_set.value.map_or_else(
+                        || format!("{:?}", row.working_set.quality),
+                        |v| format!("{:.1} MiB", v as f64 / 1048576.0),
+                    );
+                    println!(
+                        "{}\t{}\t{}\t{}",
+                        row.pid,
+                        percent(&row.cpu),
+                        memory,
+                        row.name.escape_default()
+                    );
+                }
+            }
+        }
         Command::Status => {
             let mut sampler = Sampler::default();
             sampler.sample();
