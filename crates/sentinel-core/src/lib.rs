@@ -13,7 +13,7 @@ pub enum Quality {
     Error,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Reading<T> {
     pub value: Option<T>,
     pub quality: Quality,
@@ -36,8 +36,26 @@ impl<T> Reading<T> {
     }
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct Volume {
+    pub drive: char,
+    pub total: Reading<u64>,
+    pub free: Reading<u64>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Activity {
+    pub disk_read: Reading<f64>,
+    pub disk_write: Reading<f64>,
+    pub received: Reading<f64>,
+    pub sent: Reading<f64>,
+    pub volumes: Reading<Vec<Volume>>,
+    pub volumes_observed_at: String,
+}
+
 #[derive(Debug, Serialize)]
 pub struct Snapshot {
+    pub activity: Activity,
     pub schema_version: u8,
     pub kind: &'static str,
     pub session: String,

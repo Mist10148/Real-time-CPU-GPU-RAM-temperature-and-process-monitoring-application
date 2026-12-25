@@ -20,6 +20,7 @@ pub struct Sampler {
     session: String,
     sequence: u64,
     cpu: CpuSampler,
+    io: super::io::IoSampler,
     last: Option<(Instant, OffsetDateTime)>,
 }
 
@@ -29,6 +30,7 @@ impl Default for Sampler {
             session: uuid::Uuid::new_v4().to_string(),
             sequence: 0,
             cpu: CpuSampler::default(),
+            io: super::io::IoSampler::default(),
             last: None,
         }
     }
@@ -56,6 +58,7 @@ impl Sampler {
         let usage = ram.and_then(|(total, available)| physical_memory(total, available));
         const SOURCE: &str = "GlobalMemoryStatusEx";
         Snapshot {
+            activity: self.io.sample(now.1, gap_before),
             schema_version: 1,
             kind: "status",
             session: self.session.clone(),
