@@ -2,9 +2,27 @@
 
 **A Windows system monitor that remembers what happened before your PC slowed down.**
 
-Sentinel is a planned Rust desktop and command-line application. It will record a rolling history of resource usage, let you inspect past spikes, and show which processes were active at the time. Everything in the first release runs locally under your Windows account.
+Sentinel is a Rust desktop and command-line monitor for Windows 11 x64. It shows live CPU and RAM usage, disk and network rates, fixed volume space, a searchable process list and sustained pressure incidents. The goal is to make a slowdown inspectable after the workload exits.
 
-> **Planning stage.** This repository starts with a product specification. There is no installer, executable, or published benchmark yet. The commands and interfaces below describe the intended first release. See the [product requirements and acceptance tests](PRD.md).
+> **Development preview.** The dashboard keeps a minute of readings and up to 100 completed incidents in memory. Closing the app discards them. Persistent Time Machine, reports, tray behavior and an installer are still planned. See the [task checklist](ROADMAP.md) and [acceptance tests](PRD.md).
+
+## Run the preview
+
+Install stable Rust with MSVC, the Windows C++ build tools and SDK, WebView2 and Node.js 24 with npm. See [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). Run from the repository root in PowerShell.
+
+```powershell
+cargo run --locked -p sentinel-cli -- status --json
+cargo run --locked -p sentinel-cli -- processes --sort cpu --limit 10
+cd apps/desktop
+npm ci
+npm run tauri -- dev
+```
+
+For a standalone local build, run `npm run tauri -- build --no-bundle` from `apps/desktop`. Open `target/release/sentinel-desktop.exe` under the workspace root. These development builds are unsigned.
+
+Open Overview with Ctrl+1. Focus the charts and use the arrow keys to inspect samples. Escape returns to the latest. Use Ctrl+2 then Ctrl+F to search processes by name or exact PID. Ctrl+4 opens live incidents. Ctrl+, opens appearance settings. Process names stay in memory unless you redirect the CLI output yourself.
+
+[Documentation](docs/README.md) · [Features](FEATURES.md) · [Design](DESIGN.md) · [Local validation](docs/VALIDATION.md)
 
 ## What happened at 2:35?
 
@@ -23,7 +41,7 @@ With Sentinel recording, you could open **Time Machine**, select the spike, and 
 
 A useful finding would say “CPU stayed at or above 90% for 20 seconds. At the peak, rustc.exe used 55% of total CPU capacity.” You could try the same build with fewer parallel jobs and compare the two intervals. The measurements alone cannot prove what made the editor freeze.
 
-## First release
+## Planned first release
 
 | Surface | What you will be able to do |
 | --- | --- |
@@ -55,7 +73,7 @@ A useful finding would say “CPU stayed at or above 90% for 20 seconds. At the 
 
 ## Planned command line
 
-These examples define the interface to implement. They will become runnable after the CLI is built and on your PATH.
+Help, status and processes are available in the preview. History, incidents and report commands below are planned. Examples assume the CLI is on your PATH.
 
 ```powershell
 sentinel --help
@@ -117,7 +135,7 @@ Start with a Cargo workspace. Prefer modules inside these packages until a separ
 - [SQLite](https://www.sqlite.org/) through [rusqlite](https://docs.rs/rusqlite/) for local storage. Use a single writer and short read transactions.
 - [Tauri](https://v2.tauri.app/start/prerequisites/), React, TypeScript and [Apache ECharts](https://echarts.apache.org/) for the desktop.
 
-These are design choices to validate with a Windows prototype. Pin dependencies and commit lockfiles when scaffolding the project.
+The preview uses windows-sys for native counters and SVG for short traces. SQLite, sysinfo and ECharts are candidates for later work. See [decisions](docs/RESEARCH.md).
 
 ## Starting development
 
@@ -135,7 +153,7 @@ Prepare a Windows 11 x64 development machine with Git, stable Rust using the MSV
 
 ### Build and verification contract
 
-Once the workspace and corresponding scripts exist, these are the expected commands from the repository root.
+Run the Rust checks from the repository root.
 
 ```powershell
 cargo fmt --all -- --check
@@ -145,7 +163,7 @@ cargo run --locked -p sentinel-cli -- status --json
 cargo build --release --locked -p sentinel-cli
 ```
 
-For the desktop milestone, define the following npm scripts in `apps/desktop/package.json`. The Tauri script uses the project-local CLI.
+Run desktop checks from the same root. Stop the development server before building the standalone binary.
 
 ```powershell
 cd apps/desktop
