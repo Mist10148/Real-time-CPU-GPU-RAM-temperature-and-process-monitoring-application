@@ -1,3 +1,4 @@
+pub mod processes;
 mod sampler;
 pub use sampler::Sampler;
 use sentinel_core::{CpuTimes, Quality};

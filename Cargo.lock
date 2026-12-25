@@ -2474,6 +2474,7 @@ name = "sentinel-windows"
 version = "0.1.0-dev.1"
 dependencies = [
  "sentinel-core",
+ "serde",
  "time",
  "uuid",
  "windows-sys 0.101.0",
