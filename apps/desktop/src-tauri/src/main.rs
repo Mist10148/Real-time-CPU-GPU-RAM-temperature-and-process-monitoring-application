@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use sentinel_core::Snapshot;
+mod incidents;
+use incidents::Incidents;
+use sentinel_core::{Snapshot, pressure::Incident};
 use sentinel_windows::{
     Sampler,
     processes::{Process, ProcessSampler},
@@ -15,6 +17,7 @@ use std::{
 #[derive(Default)]
 struct Monitor {
     sampler: Option<Sampler>,
+    incidents: Incidents,
     processes: Option<ProcessSampler>,
     rows: Option<Arc<Vec<Process>>>,
     process_error: bool,
@@ -24,6 +27,7 @@ struct Monitor {
 impl Monitor {
     fn set_paused(&mut self, paused: bool) {
         if paused {
+            self.incidents.interrupt();
             self.sampler = None;
             self.processes = None;
         } else if self.sampler.is_none() {
@@ -36,7 +40,9 @@ impl Monitor {
 
     fn tick(&mut self) {
         if let Some(sampler) = &mut self.sampler {
-            self.latest = Some(Arc::new(sampler.sample()));
+            let sample = sampler.sample();
+            self.incidents.observe(&sample);
+            self.latest = Some(Arc::new(sample));
             if let Some(processes) = self.processes.as_mut() {
                 let result = processes.sample();
                 self.process_error = result.is_err();
@@ -51,6 +57,7 @@ type Shared = Arc<Mutex<Monitor>>;
 #[derive(Serialize)]
 struct Frame {
     paused: bool,
+    incidents: Vec<Incident>,
     rows: Option<Arc<Vec<Process>>>,
     process_error: bool,
     latest: Option<Arc<Snapshot>>,
@@ -72,6 +79,7 @@ async fn get_snapshot(
             .get_or_insert_with(ProcessSampler::default);
     }
     Ok(Frame {
+        incidents: monitor.incidents.list(),
         rows: monitor.rows.clone(),
         process_error: monitor.process_error,
         paused: monitor.sampler.is_none(),

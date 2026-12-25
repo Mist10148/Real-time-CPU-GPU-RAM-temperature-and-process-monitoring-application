@@ -7,7 +7,8 @@ import { append, timestamp, type Snapshot, type Frame } from './telemetry'
 import mark from '../mark.svg'
 import './style.css'
 import './processes.css'
-import { List } from 'lucide-react'
+import { List, TriangleAlert } from 'lucide-react'
+import { Incidents, type Incident } from './Incidents'
 import { Processes, type ProcessRow } from './Processes'
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
   const [page, navigate] = useState('Overview')
   const [rows, setRows] = useState<ProcessRow[] | null>(null)
   const [processError, setProcessError] = useState(false)
+  const [events, setEvents] = useState<Incident[]>([])
   const [theme, setTheme] = useState(localStorage.getItem('theme') ?? 'system')
   const [paused, setPaused] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -32,10 +34,12 @@ function App() {
     let timer: number
     const refresh = async () => {
       try {
-        const {paused, latest, rows, process_error} = await invoke<Frame & {
+        const {paused, latest, rows, process_error, incidents} = await invoke<Frame & {
+          incidents: Incident[]
           rows: ProcessRow[] | null; process_error: boolean
         }>('get_snapshot', {includeProcesses: page === 'Processes'})
         if (stopped) return
+        setEvents(incidents)
         setRows(rows)
         setProcessError(process_error)
         setFailed(false)
@@ -57,6 +61,7 @@ function App() {
       if (!e.ctrlKey) return
       if (e.key === '1') navigate('Overview')
       else if (e.key === '2') navigate('Processes')
+      else if (e.key === '4') navigate('Incidents')
       else if (e.key === ',') navigate('Settings')
       else return
       e.preventDefault()
@@ -85,6 +90,7 @@ function App() {
       <nav>
         <button aria-label="Overview" aria-current={page === 'Overview' ? 'page' : undefined} onClick={() => navigate('Overview')}><LayoutDashboard/><span>Overview</span></button>
         <button aria-label="Processes" aria-current={page === 'Processes' ? 'page' : undefined} onClick={() => navigate('Processes')}><List/><span>Processes</span></button>
+        <button aria-label="Incidents" aria-current={page === 'Incidents' ? 'page' : undefined} onClick={() => navigate('Incidents')}><TriangleAlert/><span>Incidents</span></button>
         <button aria-label="Settings" aria-current={page === 'Settings' ? 'page' : undefined} onClick={() => navigate('Settings')}><Settings/><span>Settings</span></button>
       </nav>
       <div className="privacy"><ShieldCheck/><span>Local monitoring</span></div>
@@ -109,6 +115,7 @@ function App() {
           <p>Ctrl+1 opens Overview. Ctrl+, opens Settings. Focus the graphs and use the arrow keys to inspect readings. Escape returns to the latest sample.</p>
         </section> : failed ? <p role="alert">Can’t reach the Windows collector. Open Sentinel in the desktop app. Retrying automatically.</p>
           : stale ? <p role="alert">Samples are out of date. Waiting for the collector.</p>
+          : page === 'Incidents' ? <Incidents entries={events}/>
           : page === 'Processes' ? <Processes rows={rows} paused={paused} error={processError}/>
           : last ? <Activity samples={samples} paused={paused}/> : <p>Reading system counters…</p>}
       </div>
