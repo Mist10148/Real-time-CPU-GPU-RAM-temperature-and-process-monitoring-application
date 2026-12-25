@@ -1,4 +1,6 @@
 //! Local history and read-only range queries.
+mod query;
+pub use query::*;
 mod db;
 pub use db::*;
 mod model;

@@ -128,3 +128,37 @@ fn replay_distinct_exited_leaders_through_both_tiers() {
             .is_empty()
     );
 }
+
+#[test]
+fn selected_range_never_includes_outside_peak_or_original_alias() {
+    let path = Temp::new();
+    let mut w = Writer::open(&path.0).unwrap();
+    w.configure(enabled(true), false, false).unwrap();
+    w.append(
+        &[
+            sample(1000, 99., 20.),
+            sample(2000, 10., 55.),
+            sample(11000, 20., 30.),
+        ],
+        &[],
+    )
+    .unwrap();
+    let mut data = query(&path.0, 2000, 12000, false).unwrap();
+    assert_eq!(data.buckets.len(), 2);
+    data.redact_for_report(false);
+    let json = serde_json::to_string(&data).unwrap();
+    for marker in ["compiler", "other", "canary"] {
+        assert!(!json.contains(marker));
+    }
+    w.maintain(HOUR + 30000).unwrap();
+    let clipped = query(&path.0, 2000, 20000, false).unwrap();
+    assert_eq!(clipped.buckets.len(), 1);
+    assert_eq!(clipped.gaps[0].end_ms, 10000);
+    assert!(
+        !serde_json::to_string(&clipped)
+            .unwrap()
+            .contains("compiler")
+    );
+    assert!(query(&path.0, 2, 1, false).is_err());
+    assert!(query(&path.0, 0, 8 * DAY, false).is_err());
+}
