@@ -1,3 +1,5 @@
+mod sampler;
+pub use sampler::Sampler;
 use sentinel_core::{CpuTimes, Quality};
 use windows_sys::Win32::{
     Foundation::FILETIME,
