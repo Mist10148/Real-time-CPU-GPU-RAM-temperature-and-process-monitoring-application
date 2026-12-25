@@ -29,6 +29,13 @@ Probe under the signed-in account. Access failure means denied, an absent device
 
 Base/boost speed, power limits, hotspot, fan and throttling require device-specific counters. Test absent, denied, stale, multi-GPU and sensor removal cases before claiming support.
 
+### Windows preview bindings
+
+- Read disk totals from the PhysicalDisk aggregate with [English PDH counter paths](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhaddenglishcounterw). Check [raw counter status](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhgetrawcountervalue) before differencing byte counts. Device changes that increase an aggregate can escape reset detection. Test hotplug separately.
+- Enumerate [IP Helper rows](https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getiftable2) and limit rates to [active hardware interfaces](https://learn.microsoft.com/en-us/windows/win32/api/netioapi/ns-netioapi-mib_if_row2). A changed adapter set restarts the aggregate. No endpoint or address is serialized.
+- Query lettered fixed volumes using [GetDiskFreeSpaceExW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getdiskfreespaceexw). Values reflect caller quotas. Folder-only mounts are outside this preview.
+- Use [ToolHelp process entries](https://learn.microsoft.com/en-us/windows/win32/api/tlhelp32/ns-tlhelp32-processentry32w) and [working set queries](https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo) under limited query access. Treat a replacement PID as a new instance.
+
 ## Stack decisions
 
 1. Use narrow Windows bindings for auditable numerators and access flags. Compare sysinfo only where refresh semantics fit. Each port must pass measurement fixtures.
