@@ -1,0 +1,18 @@
+.processes { overflow:auto; max-height:100%; background:var(--panel); border:1px solid var(--line); border-radius:10px }
+.search,.detail { display:flex; align-items:center; padding:12px 16px; gap:12px; flex-wrap:wrap; color:var(--muted) }
+.search input { color:var(--text); background:var(--bg); font:inherit; padding:9px; border:1px solid var(--line); border-radius:6px; width:min(320px,80%) }
+.search span,.detail button { margin-left:auto }
+.detail { background:var(--hover); overflow-wrap:anywhere }
+.processes p { padding:16px }
+table { width:100%; min-width:510px; border-collapse:collapse; table-layout:fixed }
+th { position:sticky; top:0; background:var(--side); color:var(--muted) }
+th:first-child { width:40% }
+th:nth-child(2) { width:14% }
+th:last-child { width:26% }
+th button,td button { width:100%; background:transparent; border:none; border-radius:0; text-align:left; padding:9px 16px }
+td button { white-space:nowrap; display:block; text-overflow:ellipsis; overflow:hidden; padding:0 }
+table button:focus-visible { outline-offset:-2px }
+th:not(:first-child) button { justify-content:end }
+td { border-top:1px solid var(--line); padding:8px 16px; text-align:right; overflow-wrap:anywhere }
+td:first-child { text-align:left }
+tr.selected,tbody tr:hover { background:var(--hover) }

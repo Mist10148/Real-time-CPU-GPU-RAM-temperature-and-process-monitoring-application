@@ -1,7 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use sentinel_core::Snapshot;
-use sentinel_windows::Sampler;
+use sentinel_windows::{
+    Sampler,
+    processes::{Process, ProcessSampler},
+};
 use serde::Serialize;
 use std::{
     sync::{Arc, Mutex},
@@ -12,6 +15,9 @@ use std::{
 #[derive(Default)]
 struct Monitor {
     sampler: Option<Sampler>,
+    processes: Option<ProcessSampler>,
+    rows: Option<Arc<Vec<Process>>>,
+    process_error: bool,
     latest: Option<Arc<Snapshot>>,
 }
 
@@ -19,15 +25,23 @@ impl Monitor {
     fn set_paused(&mut self, paused: bool) {
         if paused {
             self.sampler = None;
+            self.processes = None;
         } else if self.sampler.is_none() {
             self.sampler = Some(Sampler::default());
             self.latest = None;
+            self.rows = None;
+            self.process_error = false;
         }
     }
 
     fn tick(&mut self) {
         if let Some(sampler) = &mut self.sampler {
             self.latest = Some(Arc::new(sampler.sample()));
+            if let Some(processes) = self.processes.as_mut() {
+                let result = processes.sample();
+                self.process_error = result.is_err();
+                self.rows = result.ok().map(Arc::new);
+            }
         }
     }
 }
@@ -37,20 +51,36 @@ type Shared = Arc<Mutex<Monitor>>;
 #[derive(Serialize)]
 struct Frame {
     paused: bool,
+    rows: Option<Arc<Vec<Process>>>,
+    process_error: bool,
     latest: Option<Arc<Snapshot>>,
 }
 
 #[tauri::command]
-fn get_snapshot(state: tauri::State<'_, Shared>) -> Result<Frame, ()> {
-    let monitor = state.lock().map_err(|_| ())?;
+async fn get_snapshot(
+    state: tauri::State<'_, Shared>,
+    include_processes: bool,
+) -> Result<Frame, ()> {
+    let mut monitor = state.lock().map_err(|_| ())?;
+    if !include_processes {
+        monitor.processes = None;
+        monitor.rows = None;
+        monitor.process_error = false;
+    } else if monitor.sampler.is_some() {
+        monitor
+            .processes
+            .get_or_insert_with(ProcessSampler::default);
+    }
     Ok(Frame {
+        rows: monitor.rows.clone(),
+        process_error: monitor.process_error,
         paused: monitor.sampler.is_none(),
         latest: monitor.latest.clone(),
     })
 }
 
 #[tauri::command]
-fn set_paused(state: tauri::State<'_, Shared>, paused: bool) -> Result<(), ()> {
+async fn set_paused(state: tauri::State<'_, Shared>, paused: bool) -> Result<(), ()> {
     state.lock().map_err(|_| ())?.set_paused(paused);
     Ok(())
 }
