@@ -9,6 +9,8 @@ name = "sentinel"
 path = "src/main.rs"
 
 [dependencies]
+sentinel-store.workspace = true
+uuid.workspace = true
 sentinel-core.workspace = true
 sentinel-windows.workspace = true
 serde_json.workspace = true

@@ -2505,9 +2505,11 @@ version = "0.1.0-dev.1"
 dependencies = [
  "clap",
  "sentinel-core",
+ "sentinel-store",
  "sentinel-windows",
  "serde_json",
  "time",
+ "uuid",
 ]
 
 [[package]]

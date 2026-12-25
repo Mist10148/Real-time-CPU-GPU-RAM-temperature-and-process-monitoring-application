@@ -1,4 +1,5 @@
 use clap::{Parser, Subcommand, error::ErrorKind};
+mod history;
 use sentinel_core::Reading;
 use sentinel_windows::Sampler;
 use serde_json::json;
@@ -20,6 +21,19 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Inspect committed samples in a selected interval
+    History(history::Range),
+    /// Show recorded pressure incidents overlapping the interval
+    Incidents(history::Range),
+    /// Write a new JSON report without replacing an existing file
+    Report {
+        #[command(flatten)]
+        range: history::Range,
+        #[arg(long)]
+        output: std::path::PathBuf,
+        #[arg(long)]
+        include_names: bool,
+    },
     /// Sample CPU and physical memory over one second
     Status,
     /// List current process basenames, CPU usage and working sets
@@ -70,6 +84,13 @@ fn main() -> ExitCode {
         Err(e) => e.exit(),
     };
     match cli.command {
+        Command::History(range) => return history::run(range, cli.json, false, None),
+        Command::Incidents(range) => return history::run(range, cli.json, true, None),
+        Command::Report {
+            range,
+            output,
+            include_names,
+        } => return history::run(range, cli.json, false, Some((output, include_names))),
         Command::Processes { sort, limit } => {
             let mut sampler = sentinel_windows::processes::ProcessSampler::default();
             let _ = sampler.sample();
