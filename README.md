@@ -121,7 +121,7 @@ These are design choices to validate with a Windows prototype. Pin dependencies 
 
 ## Starting development
 
-For a new repository, put this file and [PRD.md](PRD.md) together at the root. Start with the CLI so the data can be checked before building the charts.
+See the [documentation index](docs/README.md), [feature catalog](FEATURES.md) and [phased checklist](ROADMAP.md). Build the live desktop and CLI together against the same sampling contract.
 
 ### First working milestone
 
@@ -130,7 +130,7 @@ Prepare a Windows 11 x64 development machine with Git, stable Rust using the MSV
 1. Create a root workspace and the core, Windows and CLI packages. Set the CLI binary name to `sentinel`.
 2. Define the snapshot schema and a fake clock. Add a fixture with two valid counter readings and one missing reading.
 3. Implement `status --json` for CPU and memory. Use measured elapsed time. Display an unavailable state when a denominator is missing.
-4. Compare the output with a reference monitor over the same interval. Document the machine, counter definitions and differences.
+4. Connect Overview to the same readings. Compare the output with a reference monitor over the same interval. Document the machine, counter definitions and differences.
 5. Add the SQLite writer and prove that a spike remains inspectable after the contributing process exits.
 
 ### Build and verification contract
@@ -186,7 +186,7 @@ Sentinel will exclude window titles, command lines, keystrokes, clipboard conten
 
 ## Roadmap
 
-1. **Collector prototype** — prove the metric definitions with a CLI and repeatable traces.
+1. **Live desktop and collector** — prove the metric definitions with synchronized charts, a CLI and repeatable traces.
 2. **Historical recorder** — add bounded storage, incident detection and replay.
 3. **Windows MVP** — deliver the desktop, tray, privacy controls, reports and installer.
 4. **Hardware and diagnostics** — evaluate GPU, thermal, battery, SMART, event correlation and before/after comparisons.

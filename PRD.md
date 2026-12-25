@@ -12,6 +12,8 @@
 
 All scope choices and numerical budgets below are proposed. No measurements, user studies or released capabilities are implied. **P0** means required for v0.1.0. **P1** means a follow-up candidate. **P2** means exploratory. Sections 3–13 define P0 unless marked otherwise. “Must” describes release behavior. Implementation suggestions may change if the observable behavior and budgets still hold.
 
+See the [delivery checklist](ROADMAP.md) and [research and alternatives](docs/RESEARCH.md).
+
 ## Contents
 
 1. [Problem and users](#1-problem-and-users)
@@ -434,7 +436,7 @@ A failed gate requires a fix or a documented, reviewed revision to the proposed 
 
 | Milestone | Deliverable | Exit evidence |
 | --- | --- | --- |
-| A · Collector prototype | Cargo workspace, fixture clock, normalized CPU and memory, `status --json` | Controlled workload and fixture arithmetic agree with section 5 |
+| A · Live desktop and collector | Cargo workspace, fixture clock, live Overview with normalized CPU and memory, `status --json` | Controlled workload and fixture arithmetic agree with section 5 |
 | B · Process attribution | Stable identity, process sorting, disk/network capabilities | PID reuse, permission and counter-reset tests pass |
 | C · Time Machine | SQLite recording, read-only queries, compaction and gaps | Replay a completed spike after restart and both retention transitions |
 | D · Incident engine | Sustained rules, explanations and redacted CLI export | Deterministic boundary tests and redaction fixtures pass |
@@ -447,8 +449,9 @@ A failed gate requires a fix or a documented, reviewed revision to the proposed 
 2. **Snapshot contract.** Add unit types, quality codes, clock abstraction, JSON fixtures and schema tests.
 3. **CPU and memory collector.** Implement the first two reads, warmup behavior and reference comparisons.
 4. **CLI snapshot.** Ship `status` and `status --json` in a development build with deterministic error codes.
-5. **Process identity.** Add a PID-reuse fixture and working-set sorting before retaining any process information.
-6. **Recorder prototype.** Demonstrate the smallest complete investigation using a recorded spike and a read-only history query.
+5. **Live Overview.** Show measurements, gaps and pause behavior in Tauri.
+6. **Process identity.** Add a PID-reuse fixture and working-set sorting before retaining any process information.
+7. **Recorder prototype.** Demonstrate the smallest complete investigation using a recorded spike and a read-only history query.
 
 ### Expansion backlog
 
